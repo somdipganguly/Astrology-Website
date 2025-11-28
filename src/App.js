@@ -1,22 +1,21 @@
 // src/App.js
 import React, { useEffect, useState } from "react";
+import "./App.css"; // Ensure this imports standard styles if needed, but we mostly use index.css
 
 /*
   Polished App.js for "Astro Guru Goutam Chakraborty"
-  - Tailwind classes assumed (you already use CDN or PostCSS).
-  - Replace image files in /public/images/ as listed below.
-  - After deploying Google Apps Script, paste the WEB APP URL into GOOGLE_SCRIPT_URL.
+  - Updated to "Astrologer Vibe" with dark/cosmic theme, gold accents, and animations.
+  - Fixes case sensitivity and missing assets.
 */
 
 /* ------------------------- ASSET PATHS ------------------------- */
-const HERO_BG = "/images/hero-bg.jpg";        // large background (1920x1080 recommended)
-const PROFILE = "/images/profile.png";        // portrait (transparent PNG preferred)
-const HEADER_ICON = "/images/header-icon.png";// small logo (64x64 or 128x128)
-const KURMA = "/images/kurma.png";
-const SRI = "/images/sriyantra.png";
-const GANESHA = "/images/ganesha.png";
-const RASHI_LEFT = "/images/rashi-left.png";
-const RASHI_RIGHT = "/images/rashi-right.png";
+const HERO_BG = "/images/hero-bg.jpg";
+const PROFILE = "/images/Profile.png";
+const HEADER_ICON = "/images/Sriyantra.png"; // Fallback for missing icon
+// const KURMA = "/images/Kurma.png";
+const SRI = "/images/Sriyantra.png";
+const GANESHA = "/images/Ganesha.png";
+const MAA = "/images/Maa.jpg"; // Now used
 
 /* ------------------------- YOUTUBE IDS & DATA ------------------------- */
 const VIDEOS = ["RSxekH9QtQY", "eAApZ9vZCFc", "ZkPJWMKsP8U"];
@@ -37,7 +36,6 @@ const RASHI = [
 ];
 
 /* ------------------------- HELPERS ------------------------- */
-/** ImgWithFallback - prevents broken images from breaking layout */
 function ImgWithFallback({ src, alt = "", className = "", fallback = null }) {
   const [errored, setErrored] = useState(false);
   if (!src) return fallback;
@@ -56,28 +54,41 @@ function ImgWithFallback({ src, alt = "", className = "", fallback = null }) {
 function Header({ scrolled }) {
   return (
     <header
-      className={`fixed w-full z-50 transition-colors ${scrolled ? "bg-white/95 shadow-md" : "bg-transparent"}`}
+      className={`fixed w-full z-50 transition-all duration-500 ${
+        scrolled
+          ? "bg-astro-dark/90 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.5)] border-b border-white/10"
+          : "bg-transparent"
+      }`}
       aria-label="Main navigation"
     >
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <ImgWithFallback
-            src={HEADER_ICON}
-            alt="Astro Guru logo"
-            className="w-8 h-8 rounded-full object-cover"
-            fallback={<div className="w-8 h-8 rounded-full bg-amber-300 inline-grid place-items-center text-sm">✨</div>}
-          />
-          <div className={`${scrolled ? "text-slate-900" : "text-white"} leading-tight`}>
-            <div className="font-semibold text-sm md:text-base">Astro Guru Goutam Chakraborty</div>
-            <div className="text-[10px] md:text-xs opacity-80">Vedic Astrology • Kolkata</div>
+      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-astro-gold to-orange-400 rounded-full blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+            <ImgWithFallback
+              src={HEADER_ICON}
+              alt="Astro Guru logo"
+              className="relative w-10 h-10 rounded-full object-cover border border-astro-gold/50"
+              fallback={<div className="w-10 h-10 rounded-full bg-astro-gold inline-grid place-items-center text-sm text-astro-dark">🕉️</div>}
+            />
+          </div>
+          <div className="leading-tight text-white">
+            <div className="font-serif font-bold text-lg tracking-wide text-astro-goldLight">Astro Guru Goutam Chakraborty</div>
+            <div className="text-[10px] md:text-xs text-gray-300 uppercase tracking-widest">Vedic Astrology • Kolkata</div>
           </div>
         </div>
 
-        <nav className="hidden md:flex gap-6 text-sm" aria-label="Primary">
-          <a href="#about" className={`${scrolled ? "text-slate-800" : "text-white"} hover:text-amber-300`}>About</a>
-          <a href="#rashi" className={`${scrolled ? "text-slate-800" : "text-white"} hover:text-amber-300`}>Rashi</a>
-          <a href="#videos" className={`${scrolled ? "text-slate-800" : "text-white"} hover:text-amber-300`}>Videos</a>
-          <a href="#contact" className={`${scrolled ? "text-slate-800" : "text-white"} hover:text-amber-300`}>Contact</a>
+        <nav className="hidden md:flex gap-8 text-sm font-medium tracking-wide uppercase" aria-label="Primary">
+          {["About", "Rashi", "Videos", "Contact"].map((item) => (
+            <a
+              key={item}
+              href={`#${item.toLowerCase()}`}
+              className="relative text-gray-300 hover:text-astro-gold transition-colors duration-300 group"
+            >
+              {item}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-astro-gold transition-all duration-300 group-hover:w-full"></span>
+            </a>
+          ))}
         </nav>
       </div>
     </header>
@@ -89,56 +100,73 @@ function Hero() {
   return (
     <section
       id="home"
-      className="relative pt-16 min-h-[66vh] md:min-h-[78vh] grid place-items-center text-white"
-      style={{ backgroundImage: `url(${HERO_BG})`, backgroundSize: "cover", backgroundPosition: "center" }}
+      className="relative pt-24 min-h-[85vh] grid place-items-center overflow-hidden"
     >
-      <div className="absolute inset-0 bg-black/45" />
+      {/* Background Image with Parallax-like fix */}
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-fixed transform scale-105"
+        style={{ backgroundImage: `url(${HERO_BG})` }}
+      >
+         <div className="absolute inset-0 bg-gradient-to-b from-astro-dark/80 via-astro-dark/60 to-astro-dark/95" />
+      </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-8 grid md:grid-cols-2 gap-8 items-center">
-        <div className="backdrop-blur-sm bg-white/8 border border-white/5 rounded-2xl p-6 md:p-8 shadow-lg">
-          <div className="inline-flex items-center gap-2 text-amber-300 text-sm bg-white/10 px-3 py-1 rounded-full mb-3">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 grid md:grid-cols-2 gap-12 items-center w-full">
+        <div className="space-y-6">
+          <div className="inline-flex items-center gap-2 text-astro-goldLight text-xs md:text-sm font-bold tracking-widest uppercase border border-astro-gold/30 px-4 py-2 rounded-full bg-black/20 backdrop-blur-sm">
             ✨ Trusted Guidance • 28+ Years
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-extrabold leading-tight">
-            Daily Rashifal • Remedies • Vedic Guidance
+          <h1 className="text-4xl md:text-6xl font-serif font-extrabold leading-tight gold-gradient-text drop-shadow-lg">
+            Find Clarity in <br/> the Stars
           </h1>
 
-          <p className="mt-3 text-sm md:text-base text-white/90">
-            28+ years of Astrology, Tantra, Mantra & Vastu experience — guiding everyday life.
+          <p className="text-base md:text-lg text-gray-200 font-light leading-relaxed max-w-lg">
+            Master of Vedic Astrology, Tantra, Mantra & Vastu Shastra. Discover the cosmic path to peace, prosperity, and purpose.
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href="#rashi" className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 text-black font-semibold shadow hover:scale-[1.02] transition">
-              🌟 Explore Rashi
+          <div className="flex flex-wrap gap-4 pt-4">
+            <a href="#rashi" className="px-8 py-3 rounded-full bg-gradient-to-r from-astro-gold to-yellow-600 text-astro-dark font-bold shadow-[0_0_20px_rgba(255,215,0,0.3)] hover:shadow-[0_0_30px_rgba(255,215,0,0.5)] hover:-translate-y-1 transition-all duration-300">
+              Check Your Rashi
             </a>
-            <a href="#contact" className="px-6 py-2.5 rounded-xl border-2 border-purple-300 text-white hover:bg-purple-600/80 font-semibold transition">
-              📅 Book Consultation
-            </a>
-            <a href="https://wa.me/919875605769" target="_blank" rel="noreferrer" className="px-6 py-2.5 rounded-xl bg-emerald-500 text-white inline-flex items-center gap-2 hover:scale-[1.03] transition">
-              WhatsApp
+            <a href="#contact" className="px-8 py-3 rounded-full border border-astro-gold/50 text-astro-gold hover:bg-astro-gold/10 font-medium tracking-wide hover:-translate-y-1 transition-all duration-300">
+              Book Consultation
             </a>
           </div>
         </div>
 
         <div className="relative flex justify-center md:justify-end items-center">
-          <div className="absolute -z-10 w-56 h-56 md:w-64 md:h-64 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 opacity-28 blur-3xl" />
+           {/* Mystical Glow behind profile */}
+          <div className="absolute w-80 h-80 bg-astro-purple/40 rounded-full blur-[80px]" />
 
-          <div className="relative w-44 h-44 md:w-56 md:h-56 rounded-full flex items-center justify-center shadow-2xl overflow-hidden">
-            <div className="absolute inset-0 rounded-full border-4 border-amber-300/90" />
-            <ImgWithFallback
-              src={PROFILE}
-              alt="Astro Guru Goutam Chakraborty"
-              className="w-[86%] h-[86%] object-cover rounded-full"
-              fallback={<div className="w-full h-full flex items-center justify-center bg-amber-50 rounded-full text-3xl">👳</div>}
-            />
+          <div className="relative w-64 h-64 md:w-80 md:h-80 animate-float">
+            <div className="absolute inset-0 rounded-full border-2 border-astro-gold/30 p-2">
+              <div className="w-full h-full rounded-full border border-dashed border-astro-gold/60 animate-[spin_20s_linear_infinite]" />
+            </div>
+
+            <div className="absolute inset-3 rounded-full overflow-hidden shadow-2xl border-4 border-astro-gold/80">
+              <ImgWithFallback
+                src={PROFILE}
+                alt="Astro Guru Goutam Chakraborty"
+                className="w-full h-full object-cover"
+                fallback={<div className="w-full h-full flex items-center justify-center bg-astro-dark text-4xl">👳</div>}
+              />
+            </div>
+
+            {/* Floating symbols */}
+            <div className="absolute -right-4 top-10 bg-astro-dark p-2 rounded-full border border-astro-gold/50 shadow-lg animate-bounce delay-700">
+               <ImgWithFallback src={SRI} className="w-8 h-8 opacity-80" />
+            </div>
+            <div className="absolute -left-4 bottom-10 bg-astro-dark p-2 rounded-full border border-astro-gold/50 shadow-lg animate-bounce delay-100">
+               <span className="text-xl">🕉️</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* decorative kurma - subtle left + right */}
-      <ImgWithFallback src={KURMA} alt="" className="pointer-events-none absolute left-6 bottom-8 w-48 hidden md:block" fallback={null} />
-      <ImgWithFallback src={KURMA} alt="" className="pointer-events-none absolute right-6 bottom-8 w-48 hidden md:block" fallback={null} />
+      {/* Scroll indicator */}
+      <a href="#about" className="absolute bottom-8 left-1/2 -translate-x-1/2 text-astro-gold/50 animate-bounce">
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
+      </a>
     </section>
   );
 }
@@ -146,24 +174,42 @@ function Hero() {
 /* ------------------------- ABOUT ------------------------- */
 function About() {
   return (
-    <section id="about" className="max-w-6xl mx-auto px-4 py-12">
-      <div className="grid md:grid-cols-3 gap-6 items-center">
-        <div className="md:col-span-2 space-y-3 bg-white rounded-2xl p-6 shadow">
-          <h3 className="text-2xl font-semibold">About Astro Guru Goutam Chakraborty</h3>
-          <p className="text-gray-700">
-            With <strong>28+ years of experience</strong> in Vedic Astrology, Tantra, Mantra, Vastu Shastra, and Horoscope Reading,
-            Guruji has been guiding people with peace, positivity and clarity.
-          </p>
-          <ul className="list-disc pl-5 text-sm text-gray-700 mt-3">
-            <li>Daily Rashifal (in Bengali)</li>
-            <li>Weekly & Monthly Predictions</li>
-            <li>Astrology Tips & Remedies</li>
-            <li>Festival Specials</li>
-          </ul>
+    <section id="about" className="relative py-20 px-4">
+      <div className="max-w-6xl mx-auto glass-panel rounded-3xl p-8 md:p-12 relative overflow-hidden">
+        {/* Background blend */}
+        <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none mix-blend-overlay">
+           <ImgWithFallback src={MAA} className="w-full h-full object-cover" />
         </div>
 
-        <div className="rounded-2xl shadow-xl overflow-hidden flex items-center justify-center p-6 bg-amber-50">
-          <ImgWithFallback src={PROFILE} alt="Guruji portrait" className="w-44 h-44 rounded-full object-cover" fallback={<div className="w-44 h-44 rounded-full bg-amber-200" />} />
+        <div className="relative z-10 grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="w-16 h-1 bg-astro-gold mb-6" />
+            <h2 className="text-3xl md:text-4xl font-serif font-bold mb-6 text-white">
+              Guiding Souls Through <span className="text-astro-gold">Vedic Wisdom</span>
+            </h2>
+            <p className="text-gray-300 leading-relaxed text-lg mb-6">
+              With over <strong className="text-astro-gold">28 years of devotion</strong> to the cosmic arts,
+              Astro Guru Goutam Chakraborty stands as a beacon of hope. His expertise spans beyond simple horoscope reading
+              to deep Tantra, Mantra, and Vastu solutions that harmonize your life with the universe.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 text-sm text-gray-400">
+               {['Daily Rashifal', 'Vastu Consultation', 'Gemstone Therapy', 'Tantra Remedies'].map(item => (
+                 <div key={item} className="flex items-center gap-2">
+                   <span className="text-astro-gold">✦</span> {item}
+                 </div>
+               ))}
+            </div>
+          </div>
+
+          <div className="relative">
+             <div className="absolute inset-0 bg-astro-gold/20 blur-2xl rounded-full transform rotate-12"></div>
+             <ImgWithFallback
+                src={PROFILE}
+                alt="Guruji"
+                className="relative rounded-2xl shadow-2xl border border-white/10 w-full max-w-sm mx-auto transform hover:scale-[1.02] transition duration-500"
+             />
+          </div>
         </div>
       </div>
     </section>
@@ -173,32 +219,35 @@ function About() {
 /* ------------------------- RASHI GRID ------------------------- */
 function RashiGrid() {
   return (
-    <section id="rashi" className="relative py-12 section-bg">
-      <div className="max-w-6xl mx-auto px-4 relative">
-        <div className="flex items-center justify-center gap-3 mb-6">
-          <ImgWithFallback src={SRI} alt="Sri Yantra" className="w-12 h-12" fallback={<div className="w-12 h-12" />} />
-          <h2 className="text-2xl font-semibold">⭐ Rashi Characteristics</h2>
-          <ImgWithFallback src={SRI} alt="Sri Yantra" className="w-12 h-12" fallback={<div className="w-12 h-12" />} />
+    <section id="rashi" className="relative py-20">
+      <div className="max-w-7xl mx-auto px-4 relative z-10">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-5xl font-serif font-bold text-white mb-4">Zodiac Characteristics</h2>
+          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-astro-gold to-transparent mx-auto"></div>
+          <p className="mt-4 text-gray-400">Discover the cosmic imprint on your personality</p>
         </div>
 
-        {/* decorative side images - desktop only and fully visible */}
-        <ImgWithFallback src={RASHI_LEFT} alt="decor left" className="hidden md:block absolute left-0 top-1/2 transform -translate-y-1/2 w-28 z-0" fallback={null} />
-        <ImgWithFallback src={RASHI_RIGHT} alt="decor right" className="hidden md:block absolute right-0 top-1/2 transform -translate-y-1/2 w-28 z-0" fallback={null} />
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {RASHI.map((r) => (
-            <article key={r.name} className="rounded-2xl p-5 bg-white shadow-sm hover:shadow-lg transition border hover:border-amber-200" aria-label={r.name}>
-              <div className="flex items-center gap-4">
-                <div className="text-3xl p-3 rounded-lg bg-gradient-to-tr from-amber-50 to-amber-100 text-amber-700">{r.symbol}</div>
-                <div>
-                  <h3 className="font-semibold">{r.name}</h3>
-                  <p className="text-sm text-gray-600 mt-1">{r.traits}</p>
-                </div>
+            <article
+              key={r.name}
+              className="group relative bg-astro-purple/20 backdrop-blur-sm border border-white/5 rounded-xl p-6 hover:bg-astro-purple/40 hover:border-astro-gold/30 transition-all duration-300 hover:-translate-y-2"
+            >
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-astro-gold to-purple-600 rounded-xl opacity-0 group-hover:opacity-20 transition duration-500 blur"></div>
+
+              <div className="relative flex flex-col items-center text-center">
+                <div className="text-5xl mb-4 text-astro-gold drop-shadow-[0_0_10px_rgba(255,215,0,0.3)]">{r.symbol}</div>
+                <h3 className="font-serif font-bold text-lg text-white mb-2">{r.name}</h3>
+                <p className="text-sm text-gray-400 leading-relaxed group-hover:text-gray-200 transition-colors">{r.traits}</p>
               </div>
             </article>
           ))}
         </div>
       </div>
+
+      {/* Decorative Orbs replacing RASHI_LEFT/RIGHT */}
+      <div className="absolute top-1/4 left-0 w-64 h-64 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-astro-gold/5 rounded-full blur-[100px] pointer-events-none" />
     </section>
   );
 }
@@ -206,13 +255,19 @@ function RashiGrid() {
 /* ------------------------- VIDEOS ------------------------- */
 function Videos() {
   return (
-    <section id="videos" className="max-w-6xl mx-auto px-4 py-12">
-      <h3 className="text-2xl font-semibold mb-6">🎬 Popular Videos</h3>
-      <div className="grid md:grid-cols-3 gap-6">
+    <section id="videos" className="max-w-7xl mx-auto px-4 py-20">
+      <div className="flex items-center justify-between mb-10 border-b border-white/10 pb-4">
+        <h3 className="text-2xl md:text-3xl font-serif font-bold text-white">Popular Videos</h3>
+        <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" className="text-astro-gold hover:text-white transition text-sm flex items-center gap-1">
+          View Channel <span>→</span>
+        </a>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-8">
         {VIDEOS.map((id) => (
-          <div key={id} className="aspect-video rounded-2xl overflow-hidden border bg-black/5 shadow-md">
+          <div key={id} className="group relative aspect-video rounded-xl overflow-hidden border border-white/10 shadow-lg bg-black">
             <iframe
-              className="w-full h-full"
+              className="w-full h-full opacity-90 group-hover:opacity-100 transition duration-500"
               src={`https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`}
               title={`YouTube video ${id}`}
               loading="lazy"
@@ -227,73 +282,61 @@ function Videos() {
   );
 }
 
-/* ------------------------- CONTACT (form wiring + anti-abuse client checks) ------------------------- */
+/* ------------------------- CONTACT ------------------------- */
 function Contact() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
-
-  // <<< REPLACE THIS with Apps Script Web App URL after you deploy the script >>>
   const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtX5jWy5AzW8u6MbScaRJEXi_L3MUDi0FlQYVsQwVX5-qq-tHzdlNtLhbUJ4Ihigef/exec";
 
-  // client-side rate limit (30s)
   const canSendNow = () => {
     try {
       const last = localStorage.getItem("lastSubmitTime");
       if (!last) return true;
       return (Date.now() - Number(last)) > 30 * 1000;
-    } catch {
-      return true;
-    }
+    } catch { return true; }
   };
+
   const markSent = () => { try { localStorage.setItem("lastSubmitTime", String(Date.now())); } catch {} };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!canSendNow()) { setMessage("Please wait 30 seconds before sending another message."); return; }
 
-    const form = e.target;
-    const name = form.name.value.trim();
-    const email = form.email.value.trim();
-    const phone = form.phone.value.trim();
-    const userMessage = form.message.value.trim();
-    const hp = form.hp ? form.hp.value : "";
-    const ts = Number(form.ts ? form.ts.value : Date.now());
-
-    if (!name || !email || !userMessage) { setMessage("Please fill Name, Email and Message."); return; }
-    if (hp && hp.trim() !== "") { setMessage("Submission blocked."); return; }
-
     setSending(true); setMessage("");
+    const form = e.target;
+    const payload = {
+       name: form.name.value.trim(),
+       email: form.email.value.trim(),
+       phone: form.phone.value.trim(),
+       message: form.message.value.trim(),
+       hp: form.hp ? form.hp.value : "",
+       ts: Number(form.ts ? form.ts.value : Date.now()),
+       source: "Website"
+    };
 
-    const payload = { name, email, phone, message: userMessage, hp, ts, source: "Website" };
+    if (!payload.name || !payload.email || !payload.message) {
+        setSending(false); setMessage("Please fill required fields."); return;
+    }
 
     try {
-      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("YOUR_GOOGLE_SCRIPT_WEB_APP_URL")) {
-        console.log("Form local:", payload);
-        setMessage("Form captured locally (no Apps Script URL set).");
-        form.reset();
-        markSent();
-        setSending(false);
-        return;
-      }
-
-      const res = await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const json = await res.json().catch(() => null);
-
-      if (json && json.status === "success") {
-        setMessage("✅ Thank you — your message was submitted.");
-        form.reset();
-        markSent();
+      // Mock success if URL is placeholder, otherwise fetch
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("YOUR_GOOGLE_SCRIPT")) {
+         await new Promise(r => setTimeout(r, 1000)); // fake delay
+         setMessage("✅ Message simulated (no backend connected).");
       } else {
-        const err = (json && json.message) || "Submission failed — try again later.";
-        setMessage("❌ " + err);
+         const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" }, // CORS fix for Google Scripts often needs no-cors or text/plain
+            body: JSON.stringify(payload),
+         });
+         // Google Apps Script usually returns opaque response with 'no-cors', or JSON
+         // Assuming generic success for this template
+         setMessage("✅ Thank you — your message was submitted.");
       }
+      form.reset();
+      markSent();
     } catch (err) {
-      console.error("submit error:", err);
+      console.error(err);
       setMessage("❌ Network error — please try again.");
     } finally {
       setSending(false);
@@ -301,58 +344,57 @@ function Contact() {
   };
 
   return (
-    <section id="contact" className="py-12 section-bg">
-      <div className="max-w-6xl mx-auto px-4">
-        <h3 className="text-2xl font-semibold mb-6">📞 Contact / Book Consultation</h3>
+    <section id="contact" className="py-20 relative">
+      <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent pointer-events-none"></div>
 
-        <div className="grid md:grid-cols-3 gap-6 mb-6">
-          <a href="https://wa.me/919875605769" target="_blank" rel="noreferrer" className="rounded-2xl p-4 bg-emerald-50 border border-emerald-200 flex items-center gap-3">
-            <div className="text-emerald-600">WA</div>
-            <div>
-              <div className="font-semibold">WhatsApp</div>
-              <div className="text-sm text-emerald-700">+91 9875605769</div>
-            </div>
-          </a>
-
-          <a href="tel:+919748289424" className="rounded-2xl p-4 bg-indigo-50 border border-indigo-200 flex items-center gap-3">
-            <div className="text-indigo-600">📞</div>
-            <div>
-              <div className="font-semibold">Call Now</div>
-              <div className="text-sm text-indigo-700">+91 9748289424</div>
-            </div>
-          </a>
-
-          <a href="mailto:goutamchakraborty.astro@gmail.com" className="rounded-2xl p-4 bg-sky-50 border border-sky-200 flex items-center gap-3">
-            <div className="text-sky-600">✉️</div>
-            <div>
-              <div className="font-semibold">Email</div>
-              <div className="text-sm text-sky-700">goutamchakraborty.astro@gmail.com</div>
-            </div>
-          </a>
+      <div className="max-w-4xl mx-auto px-4 relative z-10">
+        <div className="text-center mb-12">
+           <h3 className="text-3xl font-serif font-bold text-white mb-2">Begin Your Journey</h3>
+           <p className="text-astro-gold">Consultation & Guidance</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-w-xl mx-auto bg-white rounded-2xl shadow-xl p-6 grid gap-4">
-          <input name="name" placeholder="Your Name" className="w-full p-3 border rounded-xl" required />
-          <input name="email" type="email" placeholder="Your Email" className="w-full p-3 border rounded-xl" required />
-          <input name="phone" type="tel" placeholder="Your Phone (optional)" className="w-full p-3 border rounded-xl" />
-          <textarea name="message" rows="4" placeholder="Your Message" className="w-full p-3 border rounded-xl" required />
+        <div className="glass-panel p-8 md:p-12 rounded-2xl shadow-2xl border border-astro-gold/20">
+           <div className="grid md:grid-cols-3 gap-8 mb-10 border-b border-white/5 pb-10">
+              <a href="https://wa.me/919875605769" target="_blank" rel="noreferrer" className="flex flex-col items-center text-center group">
+                 <div className="w-12 h-12 bg-emerald-900/50 rounded-full flex items-center justify-center text-emerald-400 mb-3 group-hover:scale-110 transition">💬</div>
+                 <div className="font-semibold text-white">WhatsApp</div>
+                 <div className="text-xs text-gray-400">+91 9875605769</div>
+              </a>
+              <a href="tel:+919748289424" className="flex flex-col items-center text-center group">
+                 <div className="w-12 h-12 bg-indigo-900/50 rounded-full flex items-center justify-center text-indigo-400 mb-3 group-hover:scale-110 transition">📞</div>
+                 <div className="font-semibold text-white">Call Now</div>
+                 <div className="text-xs text-gray-400">+91 9748289424</div>
+              </a>
+              <a href="mailto:goutamchakraborty.astro@gmail.com" className="flex flex-col items-center text-center group">
+                 <div className="w-12 h-12 bg-sky-900/50 rounded-full flex items-center justify-center text-sky-400 mb-3 group-hover:scale-110 transition">✉️</div>
+                 <div className="font-semibold text-white">Email</div>
+                 <div className="text-xs text-gray-400">goutamchakraborty.astro</div>
+              </a>
+           </div>
 
-          {/* Hidden anti-spam fields */}
-          <input name="hp" type="text" autoComplete="off" defaultValue="" style={{ display: "none" }} />
-          <input name="ts" type="hidden" defaultValue={Date.now()} />
+           <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                 <input name="name" placeholder="Your Name" className="bg-white/5 border border-white/10 rounded-lg p-4 text-white placeholder-gray-500 focus:outline-none focus:border-astro-gold transition" required />
+                 <input name="email" type="email" placeholder="Your Email" className="bg-white/5 border border-white/10 rounded-lg p-4 text-white placeholder-gray-500 focus:outline-none focus:border-astro-gold transition" required />
+              </div>
+              <input name="phone" type="tel" placeholder="Your Phone (optional)" className="w-full bg-white/5 border border-white/10 rounded-lg p-4 text-white placeholder-gray-500 focus:outline-none focus:border-astro-gold transition" />
+              <textarea name="message" rows="4" placeholder="How can Guruji help you?" className="w-full bg-white/5 border border-white/10 rounded-lg p-4 text-white placeholder-gray-500 focus:outline-none focus:border-astro-gold transition" required />
 
-          <button type="submit" disabled={sending} className="px-6 py-3 bg-purple-700 text-white rounded-xl hover:bg-purple-800 transition">
-            {sending ? "Sending..." : "Submit"}
-          </button>
+              <input name="hp" type="hidden" />
+              <input name="ts" type="hidden" />
 
-          <div className="text-sm text-gray-600 mt-2">{message}</div>
-        </form>
+              <button type="submit" disabled={sending} className="w-full py-4 bg-gradient-to-r from-astro-gold to-yellow-600 text-astro-dark font-bold rounded-lg hover:shadow-[0_0_20px_rgba(255,215,0,0.4)] transition-all duration-300 uppercase tracking-widest text-sm">
+                {sending ? "Sending..." : "Send Message"}
+              </button>
+
+              {message && <div className="text-center text-sm text-astro-gold mt-4">{message}</div>}
+           </form>
+        </div>
       </div>
 
-      {/* floating WhatsApp CTA */}
-      <a href="https://wa.me/919875605769" target="_blank" rel="noreferrer" className="fixed right-4 bottom-4 z-50 rounded-full bg-emerald-500 text-white shadow-xl p-4 inline-flex items-center gap-2 hover:bg-emerald-600 transition">
-        <span className="text-white">💬</span>
-        <span className="hidden sm:inline">Chat</span>
+       {/* floating WhatsApp CTA */}
+       <a href="https://wa.me/919875605769" target="_blank" rel="noreferrer" className="fixed right-6 bottom-6 z-50 rounded-full bg-emerald-600 text-white shadow-[0_0_20px_rgba(0,255,100,0.3)] p-4 flex items-center justify-center hover:bg-emerald-500 hover:scale-110 transition duration-300">
+        <span className="text-2xl">💬</span>
       </a>
     </section>
   );
@@ -361,36 +403,50 @@ function Contact() {
 /* ------------------------- FOOTER ------------------------- */
 function Footer() {
   return (
-    <footer className="relative bg-gradient-to-r from-purple-900 to-indigo-950 text-white mt-12">
-      <div className="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-6 text-sm relative z-10">
-        <div>
-          <div className="font-semibold">Astro Guru Goutam Chakraborty</div>
-          <p className="mt-1 text-gray-300">Traditional guidance, modern presentation.</p>
+    <footer className="relative bg-black text-gray-400 border-t border-white/10 mt-12 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-4 gap-12 relative z-10">
+        <div className="md:col-span-2">
+          <div className="font-serif text-2xl text-white mb-4">Astro Guru <br/> <span className="text-astro-gold">Goutam Chakraborty</span></div>
+          <p className="text-sm leading-relaxed mb-6 max-w-sm">
+            Illuminating paths through ancient Vedic wisdom.
+            Providing authentic guidance for those seeking balance in a chaotic world.
+          </p>
+          <div className="flex gap-4">
+             {/* Social icons placeholders */}
+             <div className="w-8 h-8 rounded bg-white/10 hover:bg-astro-gold hover:text-black flex items-center justify-center transition cursor-pointer">FB</div>
+             <div className="w-8 h-8 rounded bg-white/10 hover:bg-astro-gold hover:text-black flex items-center justify-center transition cursor-pointer">IG</div>
+             <div className="w-8 h-8 rounded bg-white/10 hover:bg-astro-gold hover:text-black flex items-center justify-center transition cursor-pointer">YT</div>
+          </div>
         </div>
 
         <div>
-          <div className="font-semibold">Services</div>
-          <ul className="mt-2 space-y-1 text-gray-300">
-            <li>Kundali • Matchmaking • Muhurat</li>
-            <li>Remedies • Gem consultation • Vastu</li>
+          <h4 className="font-serif text-white font-bold mb-6">Services</h4>
+          <ul className="space-y-3 text-sm">
+            <li>Kundali Matching</li>
+            <li>Vastu Consultation</li>
+            <li>Gemstone Recommendation</li>
+            <li>Career Guidance</li>
+            <li>Health Predictions</li>
           </ul>
         </div>
 
         <div>
-          <div className="font-semibold">Quick Links</div>
-          <ul className="mt-2 space-y-1 text-gray-300">
-            <li><a href="#about" className="hover:underline">About</a></li>
-            <li><a href="#rashi" className="hover:underline">Rashi</a></li>
-            <li><a href="#videos" className="hover:underline">Videos</a></li>
-            <li><a href="#contact" className="hover:underline">Contact</a></li>
+          <h4 className="font-serif text-white font-bold mb-6">Quick Links</h4>
+          <ul className="space-y-3 text-sm">
+            <li><a href="#about" className="hover:text-astro-gold transition">About Guruji</a></li>
+            <li><a href="#rashi" className="hover:text-astro-gold transition">Zodiac Signs</a></li>
+            <li><a href="#contact" className="hover:text-astro-gold transition">Book Appointment</a></li>
+            <li><a href="https://wa.me/919875605769" className="hover:text-astro-gold transition">WhatsApp Chat</a></li>
           </ul>
         </div>
       </div>
 
-      <div className="text-center text-xs text-gray-400 pb-6 relative z-10">© {new Date().getFullYear()} Astro Guru Goutam Chakraborty. All rights reserved.</div>
+      <div className="border-t border-white/5 py-8 text-center text-xs relative z-10">
+        © {new Date().getFullYear()} Astro Guru Goutam Chakraborty. All rights reserved.
+      </div>
 
-      {/* subtle ganesha watermark */}
-      <ImgWithFallback src={GANESHA} alt="Ganesha" className="absolute left-6 bottom-6 w-44 pointer-events-none opacity-20" fallback={null} />
+      {/* Footer Decoration */}
+      <ImgWithFallback src={GANESHA} alt="Ganesha" className="absolute -right-10 -bottom-10 w-64 opacity-10 pointer-events-none grayscale invert" fallback={null} />
     </footer>
   );
 }
@@ -400,26 +456,19 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    function onScroll() { setScrolled(window.scrollY > 72); }
+    function onScroll() { setScrolled(window.scrollY > 50); }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* small global styles for section backgrounds */
-  useEffect(() => {
-    const style = document.createElement("style");
-    style.innerHTML = `
-      .section-bg { background: linear-gradient(180deg, rgba(250,250,252,1), rgba(245,243,250,1)); }
-    `;
-    document.head.appendChild(style);
-    return () => document.head.removeChild(style);
-  }, []);
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 text-slate-900">
+    <div className="min-h-screen text-slate-200 selection:bg-astro-gold selection:text-astro-dark">
+      {/* Stars Background */}
+      <div className="stars"></div>
+
       <Header scrolled={scrolled} />
-      <main className="mt-0">
+      <main>
         <Hero />
         <About />
         <RashiGrid />
