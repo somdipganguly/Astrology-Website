@@ -3,10 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
     <script>
   tailwind.config = {
     theme: {
-      extend: {}
+      extend: {
+        fontFamily: {
+          serif: ['Cinzel', 'serif'],
+          sans: ['Lato', 'sans-serif'],
+        },
+        colors: {
+          astro: {
+            dark: '#0f0c29',
+            purple: '#302b63',
+            gold: '#ffd700',
+            goldLight: '#ffe57f',
+          }
+        }
+      }
     }
   }
 </script>
